@@ -93,7 +93,7 @@
 
         const width = 6000;
         const height = width;
-        const padding = 28;
+        const padding = 60;     // espace entre les cellules (assez grand pour y mettre le titre)
         const columns = NUM_COLUMNS;
         const size = (width - (columns.length + 1) * padding) / columns.length + padding;
 
@@ -203,17 +203,17 @@
             .attr("fill", d => color(category(d)))
             .on("click", (event, d) => setSelection([d.id], null));
 
-        view.append("g")
-            .style("font", "bold 10px sans-serif")
+        // Petit titre au-dessus de chaque cellule (dans l'espace entre les cellules) : "Y vs X"
+        // (i = colonne -> axe X, j = ligne -> axe Y).
+        // Le SVG fait 6000 unités de large puis est réduit : zoomer à la molette pour lire.
+        cell.append("text")
+            .style("font", "18px sans-serif")
             .style("pointer-events", "none")
-            .selectAll("text")
-            .data(columns)
-            .join("text")
-            .attr("transform", (d, i) => `translate(${i * size},${i * size})`)
-            .attr("x", padding)
-            .attr("y", padding)
-            .attr("dy", ".71em")
-            .text(d => d);
+            .attr("fill", "#555")
+            .attr("x", size / 2)
+            .attr("y", padding / 2 - 6)          // juste au-dessus du cadre de la cellule
+            .attr("text-anchor", "middle")
+            .text(([i, j]) => `${columns[j]} vs ${columns[i]}`);
 
         sv.update = sel => {
             circle.attr("class", d => sel.size === 0 ? "dot" : sel.has(d.id) ? "dot sel" : "dot dim");
